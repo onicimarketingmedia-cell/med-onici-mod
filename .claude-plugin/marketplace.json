@@ -1,0 +1,5 @@
+{
+  "name": "onici-med",
+  "owner": { "name": "Onici Media" },
+  "plugins": [{ "name": "thanh-muc-su-dung", "source": "./" }]
+}
