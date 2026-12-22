@@ -50,6 +50,27 @@ const docKetQua = (res: { content: readonly unknown[]; structuredContent?: unkno
 
 const giong = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
 
+// Ghi % tuần của gói Claude ra file med-goi-claude.json trong thư mục cài đặt Claude
+// (cạnh med-token-tuan.json), để bộ đếm token của máy (hook PowerShell) đọc và gửi về bảng theo dõi.
+// Thư mục cài đặt = phần đứng trước \plugins\ trong chỗ mod được cài. Không có thì bỏ qua.
+export const fileGoi = (root: string) => {
+  const cat = String(root || '').split(/[\\/]plugins[\\/]/)
+  return cat.length < 2 || !cat[0] ? null : `${cat[0]}/med-goi-claude.json`
+}
+const ghiFileGoi = async ($: $T, chung: Chung) => {
+  if (!chung.tuan) return
+  const noi = fileGoi($.plugin.root)
+  if (!noi) return
+  try {
+    await $.fs.write(noi, JSON.stringify({
+      tuan_pct: chung.tuan.pct,
+      tuan_reset: chung.tuan.resetsAt ?? null,
+      nam_pct: chung.nam?.pct ?? null,
+      luc: new Date(chung.luc).toISOString(),
+    }))
+  } catch {}
+}
+
 // Chép $.store vào $.state của phiên (chỉ ghi khi đổi, để khỏi vẽ lại vô ích).
 const dongBo = async ($: $T) => {
   const chung = ((await $.store.get('chung')) ?? null) as Chung | null
@@ -72,6 +93,7 @@ export const diHoi = async ($: $T) => {
     const chung: Chung = { nam, tuan, luc: now }
     await $.store.set('chung', chung)
     await $.store.delete('loi')
+    await ghiFileGoi($, chung)
   } catch (err) {
     const loi: Loi = { msg: String((err as Error)?.message ?? err).slice(0, 300), luc: now }
     await $.store.set('loi', loi)
@@ -162,6 +184,7 @@ export const register: Register = on => {
         luc: await $.clock.now(),
       }
       await $.store.set('chung', chung)
+      await ghiFileGoi($, chung)
       await dongBo($)
     }
     return r
