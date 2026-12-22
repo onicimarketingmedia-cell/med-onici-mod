@@ -1,6 +1,6 @@
 {
   "name": "thanh-muc-su-dung",
-  "version": "0.2.0",
-  "description": "Hàng nhỏ trên ô gõ: mức dùng 5 giờ, Tuần, Ngữ cảnh; tự rút gọn phiên ở 85% và giữ ý chính.",
+  "version": "0.3.0",
+  "description": "Hàng nhỏ trên ô gõ: mức dùng 5 giờ, Tuần, Ngữ cảnh; tự rút gọn phiên ở 85% và giữ ý chính; ghi % tuần của gói ra file cho bộ đếm token.",
   "types": "./types/index.d.ts"
 }
